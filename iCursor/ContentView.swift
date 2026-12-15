@@ -40,7 +40,7 @@ struct ContentView: View {
                         if let name = model.importedName {
                             LabeledContent("Selected file", value: name)
                         }
-                        Text("GIF files can be imported as image assets. This v0.1 preview displays the first frame; animated playback is planned for a later version.")
+                        Text("PNG and JPEG are shown as still images. Animated GIFs are decoded and played in the preview. The native UIKit pointer test uses vector paths, not the imported bitmap.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -63,9 +63,33 @@ struct ContentView: View {
             .tabItem { Label("Library", systemImage: "square.stack") }
 
             NavigationView {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Move your Bluetooth mouse over the test pad.")
+                                .font(.headline)
+                            Text("The vector pointer below is provided by UIKit and is active only inside this app's test area. PNG/GIF themes remain visual previews.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            NativePointerLab(model: model)
+                                .frame(height: 190)
+                            Label("UIKit pointer interaction ready", systemImage: "cursorarrow.motionlines")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding()
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+                        appearanceSection
+                    }
+                    .padding()
+                }
+                .background(Color(uiColor: .systemGroupedBackground))
+                .navigationTitle("Pointer Lab")
+            }
+            .tabItem { Label("Pointer Lab", systemImage: "cursorarrow.rays") }
+
+            NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.1")
+                        LabeledContent("Version", value: "0.2")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
@@ -76,7 +100,7 @@ struct ContentView: View {
                     }
                     Section("Important limitation") {
                         Text("iCursor v0.1 is a cursor theme editor and preview app. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The preview in this app does not alter the Bluetooth mouse pointer in other apps.")
-                        Text("Hotd0g / worse_query integration and system-wide pointer injection are not included in this build.")
+                        Text("System-wide pointer replacement is not included. Native pointer styling is scoped to the Pointer Lab view; imported PNG/GIF assets are previewed in-app.")
                     }
                 }
                 .navigationTitle("Settings")
@@ -95,14 +119,7 @@ struct ContentView: View {
                 defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let data = try Data(contentsOf: url)
-                    guard let image = UIImage(data: data) else {
-                        model.status = "Unsupported image"
-                        return
-                    }
-                    model.importedImage = image
-                    model.importedName = url.lastPathComponent
-                    model.selectedStyle = .custom
-                    model.status = "Image loaded for preview"
+                    model.importImage(data: data, name: url.lastPathComponent)
                 } catch {
                     model.status = "Could not read file"
                 }
@@ -205,7 +222,7 @@ struct ContentView: View {
                 Slider(value: $model.hotspotY, in: 0...20, step: 1)
                 Text("\(Int(model.hotspotY))").monospacedDigit().foregroundStyle(.secondary)
             }
-            Text("Hotspot values are saved in the editor model only in v0.1; they are not applied to the iPadOS pointer.")
+            Text("Hotspot values control the image preview alignment only. UIKit's pointer-shape API does not expose a general PNG/GIF hotspot setting.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -221,7 +238,7 @@ struct ContentView: View {
                   systemImage: "info.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(.orange)
-            Text("The app uses only public iOS APIs and does not request App Groups, private entitlements, or jailbreak access.")
+            Text("The app uses public UIKit pointer interactions inside its own view only. It does not request App Groups, private entitlements, or jailbreak access.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
