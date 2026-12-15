@@ -34,6 +34,7 @@ struct NativePointerLab: UIViewRepresentable {
 
     func updateUIView(_ uiView: PointerSurfaceView, context: Context) {
         context.coordinator.model = model
+        uiView.model = model
         uiView.updateOverlayAppearance(model: model)
         uiView.pointerInteraction?.invalidate()
         uiView.setNeedsLayout()
@@ -81,6 +82,7 @@ struct NativePointerLab: UIViewRepresentable {
 
 final class PointerSurfaceView: UIView {
     var pointerInteraction: UIPointerInteraction?
+    weak var model: CursorModel?
 
     private let coloredCursorLayer = CAShapeLayer()
     private var lastPointerLocation: CGPoint?
@@ -136,15 +138,14 @@ final class PointerSurfaceView: UIView {
             return
         }
         isPointerPressed = true
-        if lastPointerLocation == nil {
-            showColoredCursor(at: pointerTouch.location(in: self), model: currentModelFallback)
+        if lastPointerLocation == nil, let model {
+            showColoredCursor(at: pointerTouch.location(in: self), model: model)
         }
     }
 
-    // The hover recognizer may continue emitting movement while the button is
-    // held; Coordinator ignores those updates while isPointerPressed is true.
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         super.touchesMoved(touches, with: event)
+        // Intentionally do not move the overlay while the mouse button is held.
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -157,27 +158,19 @@ final class PointerSurfaceView: UIView {
         finishPointerPress(using: touches)
     }
 
-    // A lightweight fallback is used only if a press arrives before the first
-    // hover callback. Normal rendering always uses the latest observed model.
-    private var currentModelFallback: CursorModel {
-        CursorModel()
-    }
-
     private func finishPointerPress(using touches: Set<UITouch>) {
         guard let pointerTouch = touches.first(where: { $0.type == .indirectPointer }) else {
             return
         }
         isPointerPressed = false
         let point = pointerTouch.location(in: self)
-        if bounds.contains(point) {
-            lastPointerLocation = point
-            overlayVisible = true
-            // The next hover update will refresh appearance with the live model.
-            coloredCursorLayer.isHidden = false
-            positionCursorLayer(at: point)
-        } else {
+        guard bounds.contains(point), let model else {
             hideColoredCursor()
+            return
         }
+        // Resume tracking at the release position; subsequent hover callbacks
+        // continue following the mouse normally.
+        showColoredCursor(at: point, model: model)
     }
 
     private func applyOverlayAppearance(model: CursorModel) {
@@ -189,25 +182,17 @@ final class PointerSurfaceView: UIView {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        positionCursorLayer(at: point, size: size)
+        coloredCursorLayer.frame = CGRect(
+            x: point.x - size * (1 / 32),
+            y: point.y - size * (1 / 32),
+            width: size,
+            height: size
+        )
         coloredCursorLayer.path = path.cgPath
         let tint = UIColor(model.color)
         coloredCursorLayer.fillColor = tint.withAlphaComponent(0.22).cgColor
         coloredCursorLayer.strokeColor = tint.cgColor
         coloredCursorLayer.isHidden = false
-        CATransaction.commit()
-    }
-
-    private func positionCursorLayer(at point: CGPoint, size: CGFloat? = nil) {
-        let cursorSize = size ?? max(coloredCursorLayer.bounds.width, 16)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        coloredCursorLayer.frame = CGRect(
-            x: point.x - cursorSize * (1 / 32),
-            y: point.y - cursorSize * (1 / 32),
-            width: cursorSize,
-            height: cursorSize
-        )
         CATransaction.commit()
     }
 }
