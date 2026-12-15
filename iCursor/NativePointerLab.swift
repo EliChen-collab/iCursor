@@ -77,6 +77,6 @@ struct NativePointerLab: UIViewRepresentable {
     }
 }
 
-private final class PointerSurfaceView: UIView {
+final class PointerSurfaceView: UIView {
     override var canBecomeFocused: Bool { true }
 }
