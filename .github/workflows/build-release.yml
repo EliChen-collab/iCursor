@@ -31,7 +31,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iCursor-v0.3-unsigned-packages
+          name: iCursor-v0.4-unsigned-packages
           path: |
             Build/iCursor-Sideload-unsigned.ipa
             Build/iCursor-TrollStore-unsigned.tipa
@@ -42,8 +42,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           RELEASE_TAG="${GITHUB_REF_NAME}"
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.3"; fi
-          NOTES="Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. Pointer Lab uses a shared vector shape for preview and native pointer geometry. iPadOS still controls native pointer tint; system-wide pointer replacement is not supported."
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.4"; fi
+          NOTES="Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. Pointer Lab includes an app-local colored vector overlay that tracks mouse hover inside its test pad. The iPadOS system pointer remains visible and is not replaced or recolored."
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
