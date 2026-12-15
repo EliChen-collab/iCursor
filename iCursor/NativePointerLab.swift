@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// An in-app pointer test surface. UIKit still owns the real system pointer;
-/// the colored vector layer is a visual companion drawn inside this view.
+/// An in-app pointer test surface. The native iPadOS pointer is hidden only
+/// inside this view so the colored simulation is the single visible cursor.
 struct NativePointerLab: UIViewRepresentable {
     @ObservedObject var model: CursorModel
 
@@ -22,29 +22,24 @@ struct NativePointerLab: UIViewRepresentable {
         view.pointerInteraction = interaction
         view.addInteraction(interaction)
 
-        // On iPadOS, UIHoverGestureRecognizer reports mouse/trackpad movement
-        // while the pointer is over this app-owned view.
         let hover = UIHoverGestureRecognizer(
             target: context.coordinator,
             action: #selector(Coordinator.handleHover(_:))
         )
         hover.cancelsTouchesInView = false
         view.addGestureRecognizer(hover)
-        context.coordinator.surfaceView = view
         return view
     }
 
     func updateUIView(_ uiView: PointerSurfaceView, context: Context) {
         context.coordinator.model = model
         uiView.updateOverlayAppearance(model: model)
-        // UIKit caches the active pointer style; refresh it when SwiftUI state changes.
         uiView.pointerInteraction?.invalidate()
         uiView.setNeedsLayout()
     }
 
     final class Coordinator: NSObject, UIPointerInteractionDelegate {
         var model: CursorModel
-        weak var surfaceView: PointerSurfaceView?
 
         init(model: CursorModel) {
             self.model = model
@@ -74,14 +69,9 @@ struct NativePointerLab: UIViewRepresentable {
 
         func pointerInteraction(_ interaction: UIPointerInteraction,
                                 styleFor region: UIPointerRegion) -> UIPointerStyle? {
-            // UIKit accepts vector geometry here, not bitmap, tint, shadow, or hotspot data.
-            let nativeStyle: CursorStyle = model.selectedStyle == .custom
-                ? .macOS : model.selectedStyle
-            let path = CursorGeometry.uiBezierPath(
-                style: nativeStyle,
-                size: CGFloat(model.size)
-            )
-            return UIPointerStyle(shape: UIPointerShape.path(path))
+            // Hide the system-rendered cursor within the test pad. The app's
+            // colored overlay is the only visible pointer in this region.
+            UIPointerStyle.hidden()
         }
     }
 }
@@ -95,21 +85,20 @@ final class PointerSurfaceView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        configureCursorLayer()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configureCursorLayer()
+    }
+
+    private func configureCursorLayer() {
         coloredCursorLayer.fillRule = .nonZero
         coloredCursorLayer.lineJoin = .round
         coloredCursorLayer.lineCap = .round
         coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.opacity = 1
-        coloredCursorLayer.isHidden = true
-        layer.addSublayer(coloredCursorLayer)
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        coloredCursorLayer.fillRule = .nonZero
-        coloredCursorLayer.lineJoin = .round
-        coloredCursorLayer.lineCap = .round
-        coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.isHidden = true
         layer.addSublayer(coloredCursorLayer)
     }
@@ -143,7 +132,6 @@ final class PointerSurfaceView: UIView {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // The pointer tip is positioned at the hardware pointer location.
         coloredCursorLayer.frame = CGRect(
             x: point.x - size * (1 / 32),
             y: point.y - size * (1 / 32),
