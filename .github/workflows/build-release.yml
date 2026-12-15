@@ -44,7 +44,7 @@ jobs:
         run: |
           RELEASE_TAG="${GITHUB_REF_NAME}"
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.6"; fi
-          NOTES="iCursor v0.6: adds click feedback animation and cursor drop shadow. Unsigned IPA and TIPA packages; sign the IPA with your own supported signing method. TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS."
+          NOTES="iCursor v0.6: solid colored Pointer Lab cursor, configurable drop shadow, and click feedback animation. Unsigned IPA and TIPA packages; sign the IPA with your own supported signing method. TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS."
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
