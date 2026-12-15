@@ -22,12 +22,6 @@ struct NativePointerLab: UIViewRepresentable {
         view.pointerInteraction = interaction
         view.addInteraction(interaction)
 
-        let hover = UIHoverGestureRecognizer(
-            target: context.coordinator,
-            action: #selector(Coordinator.handleHover(_:))
-        )
-        hover.cancelsTouchesInView = false
-        view.addGestureRecognizer(hover)
         return view
     }
 
@@ -45,26 +39,26 @@ struct NativePointerLab: UIViewRepresentable {
             self.model = model
         }
 
-        @objc func handleHover(_ recognizer: UIHoverGestureRecognizer) {
-            guard let view = recognizer.view as? PointerSurfaceView else { return }
-            switch recognizer.state {
-            case .began, .changed:
-                view.showColoredCursor(
-                    at: recognizer.location(in: view),
-                    model: model
-                )
-            case .ended, .cancelled, .failed:
-                view.hideColoredCursor()
-            default:
-                break
-            }
-        }
-
         func pointerInteraction(_ interaction: UIPointerInteraction,
                                 regionFor request: UIPointerRegionRequest,
                                 defaultRegion: UIPointerRegion) -> UIPointerRegion? {
-            UIPointerRegion(rect: interaction.view?.bounds ?? .zero,
-                            identifier: "icursor.native.lab")
+            guard let view = interaction.view as? PointerSurfaceView else {
+                return nil
+            }
+
+            // UIKit asks for the region as the pointing device moves, including
+            // while its button is held. Use this event stream instead of
+            // UIHoverGestureRecognizer, which is intended for hover-only input.
+            view.showColoredCursor(at: request.location, model: model)
+
+            return UIPointerRegion(rect: view.bounds,
+                                   identifier: "icursor.native.lab")
+        }
+
+        func pointerInteraction(_ interaction: UIPointerInteraction,
+                                willExit region: UIPointerRegion,
+                                animator: UIPointerInteractionAnimating) {
+            (interaction.view as? PointerSurfaceView)?.hideColoredCursor()
         }
 
         func pointerInteraction(_ interaction: UIPointerInteraction,
