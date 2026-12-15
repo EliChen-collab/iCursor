@@ -1,4 +1,70 @@
 import SwiftUI
+import UIKit
+
+/// Shared vector geometry for the SwiftUI preview and UIKit Pointer Lab.
+enum CursorGeometry {
+    static let canvasSize: CGFloat = 32
+
+    private static func basePath(for style: CursorStyle) -> CGPath {
+        let path = CGMutablePath()
+        switch style {
+        case .windows:
+            path.move(to: CGPoint(x: 1, y: 1))
+            path.addLine(to: CGPoint(x: 1, y: 30))
+            path.addLine(to: CGPoint(x: 8, y: 23))
+            path.addLine(to: CGPoint(x: 13, y: 31))
+            path.addLine(to: CGPoint(x: 17, y: 29))
+            path.addLine(to: CGPoint(x: 12, y: 20))
+            path.addLine(to: CGPoint(x: 25, y: 20))
+            path.closeSubpath()
+        case .classic:
+            path.move(to: CGPoint(x: 1, y: 1))
+            path.addLine(to: CGPoint(x: 1, y: 30))
+            path.addLine(to: CGPoint(x: 9, y: 22))
+            path.addLine(to: CGPoint(x: 14, y: 31))
+            path.addLine(to: CGPoint(x: 18, y: 29))
+            path.addLine(to: CGPoint(x: 13, y: 20))
+            path.addLine(to: CGPoint(x: 26, y: 20))
+            path.closeSubpath()
+        case .macOS, .custom:
+            path.move(to: CGPoint(x: 1, y: 1))
+            path.addLine(to: CGPoint(x: 1, y: 29))
+            path.addLine(to: CGPoint(x: 8, y: 22))
+            path.addLine(to: CGPoint(x: 13, y: 31))
+            path.addLine(to: CGPoint(x: 16, y: 29))
+            path.addLine(to: CGPoint(x: 11, y: 20))
+            path.addLine(to: CGPoint(x: 24, y: 20))
+            path.closeSubpath()
+        }
+        return path
+    }
+
+    static func swiftUIPath(style: CursorStyle, in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / canvasSize
+        var transform = CGAffineTransform(
+            translationX: rect.midX - canvasSize * scale / 2,
+            y: rect.midY - canvasSize * scale / 2
+        )
+        transform = transform.scaledBy(x: scale, y: scale)
+        let base = basePath(for: style)
+        return Path(base.copy(using: &transform) ?? base)
+    }
+
+    static func uiBezierPath(style: CursorStyle, size: CGFloat) -> UIBezierPath {
+        let scale = max(size, 1) / canvasSize
+        var transform = CGAffineTransform(scaleX: scale, y: scale)
+        let base = basePath(for: style)
+        return UIBezierPath(cgPath: base.copy(using: &transform) ?? base)
+    }
+}
+
+struct CursorVectorShape: Shape {
+    let style: CursorStyle
+
+    func path(in rect: CGRect) -> Path {
+        CursorGeometry.swiftUIPath(style: style, in: rect)
+    }
+}
 
 struct CursorPreview: View {
     @ObservedObject var model: CursorModel
@@ -12,42 +78,16 @@ struct CursorPreview: View {
                 AnimatedCursorImage(image: image)
                     .frame(width: model.size, height: model.size)
             } else {
-                cursorShape
+                CursorVectorShape(style: style)
+                    .fill(model.color)
                     .frame(width: model.size, height: model.size)
             }
         }
-        .foregroundStyle(model.color)
         .shadow(color: model.shadowEnabled ? .black.opacity(0.28) : .clear,
                 radius: 3, x: 1, y: 2)
         .accessibilityLabel("\(style.rawValue) cursor preview")
     }
-
-    @ViewBuilder
-    private var cursorShape: some View {
-        switch style {
-        case .macOS:
-            Image(systemName: "arrow.up.left")
-                .font(.system(size: model.size * 0.88, weight: .regular))
-                .rotationEffect(.degrees(0))
-        case .windows:
-            Image(systemName: "arrow.up.left")
-                .font(.system(size: model.size * 0.92, weight: .black))
-                .overlay {
-                    Image(systemName: "arrow.up.left")
-                        .font(.system(size: model.size * 0.92, weight: .black))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .offset(x: 1, y: 1)
-                }
-        case .classic:
-            Image(systemName: "cursorarrow")
-                .font(.system(size: model.size * 0.88, weight: .medium))
-        case .custom:
-            Image(systemName: "photo")
-                .font(.system(size: model.size * 0.72))
-        }
-    }
 }
-
 
 private struct AnimatedCursorImage: UIViewRepresentable {
     let image: UIImage
