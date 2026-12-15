@@ -9,10 +9,7 @@ struct CursorPreview: View {
     var body: some View {
         Group {
             if style == .custom, let image = model.importedImage {
-                Image(uiImage: image)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
+                AnimatedCursorImage(image: image)
                     .frame(width: model.size, height: model.size)
             } else {
                 cursorShape
@@ -47,6 +44,33 @@ struct CursorPreview: View {
         case .custom:
             Image(systemName: "photo")
                 .font(.system(size: model.size * 0.72))
+        }
+    }
+}
+
+
+private struct AnimatedCursorImage: UIViewRepresentable {
+    let image: UIImage
+
+    func makeUIView(context: Context) -> UIImageView {
+        let view = UIImageView()
+        view.contentMode = .scaleAspectFit
+        view.clipsToBounds = false
+        return view
+    }
+
+    func updateUIView(_ view: UIImageView, context: Context) {
+        if let frames = image.images, frames.count > 1 {
+            view.stopAnimating()
+            view.animationImages = frames
+            view.animationDuration = image.duration
+            view.animationRepeatCount = 0
+            view.image = nil
+            view.startAnimating()
+        } else {
+            view.stopAnimating()
+            view.animationImages = nil
+            view.image = image
         }
     }
 }
