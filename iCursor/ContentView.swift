@@ -87,9 +87,14 @@ struct ContentView: View {
             .tabItem { Label("Pointer Lab", systemImage: "cursorarrow.rays") }
 
             NavigationView {
+                PiPCursorPanel(model: model)
+            }
+            .tabItem { Label("Floating PiP", systemImage: "pip") }
+
+            NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.5")
+                        LabeledContent("Version", value: "0.7 experimental")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
@@ -238,7 +243,7 @@ struct ContentView: View {
                   systemImage: "info.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(.orange)
-            Text("The app uses public UIKit pointer interactions and an app-local hover-tracking overlay. It does not request App Groups, private entitlements, or jailbreak access.")
+            Text("The app uses public UIKit pointer interactions and an experimental AVKit Picture in Picture overlay. It does not request App Groups, private entitlements, or jailbreak access.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
