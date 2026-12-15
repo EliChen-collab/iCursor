@@ -1,0 +1,133 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 60;
+ objects = {
+  A10000000000000000000001 /* Project object */ = {
+   isa = PBXProject;
+   attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; };
+   buildConfigurationList = A10000000000000000000002;
+   compatibilityVersion = "Xcode 14.0";
+   developmentRegion = en;
+   hasScannedForEncodings = 0;
+   knownRegions = (en, Base,);
+   mainGroup = A10000000000000000000003;
+   productRefGroup = A10000000000000000000004;
+   projectDirPath = "";
+   projectRoot = "";
+   targets = (A10000000000000000000005,);
+  };
+  A10000000000000000000003 /* Main Group */ = {
+   isa = PBXGroup;
+   children = (A10000000000000000000006, A10000000000000000000004,);
+   sourceTree = "<group>";
+  };
+  A10000000000000000000004 /* Products */ = {
+   isa = PBXGroup;
+   children = (A10000000000000000000007,);
+   name = Products;
+   sourceTree = "<group>";
+  };
+  A10000000000000000000006 /* iCursor */ = {
+   isa = PBXGroup;
+   children = (
+    A10000000000000000000008,
+    A10000000000000000000009,
+    A1000000000000000000000A,
+    A1000000000000000000000B,
+   );
+   path = iCursor;
+   sourceTree = "<group>";
+  };
+  A10000000000000000000008 /* App.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+  A10000000000000000000009 /* ContentView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+  A1000000000000000000000A /* CursorModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorModel.swift; sourceTree = "<group>"; };
+  A1000000000000000000000B /* CursorPreview.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorPreview.swift; sourceTree = "<group>"; };
+  A10000000000000000000007 /* iCursor.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iCursor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A1000000000000000000000C /* App.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000008; };
+  A1000000000000000000000D /* ContentView.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000009; };
+  A1000000000000000000000E /* CursorModel.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000000A; };
+  A1000000000000000000000F /* CursorPreview.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000000B; };
+  A10000000000000000000010 /* Sources */ = {
+   isa = PBXSourcesBuildPhase;
+   buildActionMask = 2147483647;
+   files = (A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F,);
+   runOnlyForDeploymentPostprocessing = 0;
+  };
+  A10000000000000000000011 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000012 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000005 /* iCursor */ = {
+   isa = PBXNativeTarget;
+   buildConfigurationList = A10000000000000000000013;
+   buildPhases = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012,);
+   buildRules = ();
+   dependencies = ();
+   name = iCursor;
+   productName = iCursor;
+   productReference = A10000000000000000000007;
+   productType = "com.apple.product-type.application";
+  };
+  A10000000000000000000014 /* Project Debug */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    ALWAYS_SEARCH_USER_PATHS = NO;
+    CLANG_ENABLE_MODULES = YES;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    SDKROOT = iphoneos;
+    SWIFT_VERSION = 5.0;
+   };
+   name = Debug;
+  };
+  A10000000000000000000015 /* Project Release */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    ALWAYS_SEARCH_USER_PATHS = NO;
+    CLANG_ENABLE_MODULES = YES;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    SDKROOT = iphoneos;
+    SWIFT_VERSION = 5.0;
+   };
+   name = Release;
+  };
+  A10000000000000000000016 /* Target Debug */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    GENERATE_INFOPLIST_FILE = NO;
+    INFOPLIST_FILE = iCursor/Info.plist;
+    PRODUCT_BUNDLE_IDENTIFIER = com.icursor.app;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    TARGETED_DEVICE_FAMILY = "1,2";
+    SWIFT_EMIT_LOC_STRINGS = YES;
+    SWIFT_VERSION = 5.0;
+   };
+   name = Debug;
+  };
+  A10000000000000000000017 /* Target Release */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    GENERATE_INFOPLIST_FILE = NO;
+    INFOPLIST_FILE = iCursor/Info.plist;
+    PRODUCT_BUNDLE_IDENTIFIER = com.icursor.app;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    TARGETED_DEVICE_FAMILY = "1,2";
+    SWIFT_EMIT_LOC_STRINGS = YES;
+    SWIFT_VERSION = 5.0;
+   };
+   name = Release;
+  };
+  A10000000000000000000002 /* Project Configurations */ = {
+   isa = XCConfigurationList;
+   buildConfigurations = (A10000000000000000000014, A10000000000000000000015,);
+   defaultConfigurationIsVisible = 0;
+   defaultConfigurationName = Release;
+  };
+  A10000000000000000000013 /* Target Configurations */ = {
+   isa = XCConfigurationList;
+   buildConfigurations = (A10000000000000000000016, A10000000000000000000017,);
+   defaultConfigurationIsVisible = 0;
+   defaultConfigurationName = Release;
+  };
+ };
+ rootObject = A10000000000000000000001;
+}
