@@ -16,7 +16,7 @@
    productRefGroup = A10000000000000000000004;
    projectDirPath = "";
    projectRoot = "";
-   targets = (A10000000000000000000005,);
+   targets = (A10000000000000000000005, A10000000000000000000025,);
   };
   A10000000000000000000003 /* Main Group */ = {
    isa = PBXGroup;
@@ -38,6 +38,8 @@
     A1000000000000000000000B,
     A10000000000000000000018,
     A1000000000000000000001A,
+    A1000000000000000000001C,
+    A10000000000000000000020,
    );
    path = iCursor;
    sourceTree = "<group>";
@@ -48,6 +50,11 @@
   A1000000000000000000000B /* CursorPreview.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorPreview.swift; sourceTree = "<group>"; };
   A10000000000000000000018 /* NativePointerLab.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePointerLab.swift; sourceTree = "<group>"; };
   A1000000000000000000001A /* PiPCursor.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiPCursor.swift; sourceTree = "<group>"; };
+  A1000000000000000000001C /* ReplayKitProbe.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayKitProbe.swift; sourceTree = "<group>"; };
+  A10000000000000000000020 /* ReplayKitBroadcast */ = { isa = PBXGroup; children = (A10000000000000000000021, A10000000000000000000022,); path = ReplayKitBroadcast; sourceTree = "<group>"; };
+  A10000000000000000000021 /* BroadcastSampleHandler.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroadcastSampleHandler.swift; sourceTree = "<group>"; };
+  A10000000000000000000022 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  A10000000000000000000023 /* iCursor Capture.appex */ = { isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = "iCursor Capture.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
   A10000000000000000000007 /* iCursor.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iCursor.app; sourceTree = BUILT_PRODUCTS_DIR; };
   A1000000000000000000000C /* App.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000008; };
   A1000000000000000000000D /* ContentView.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000009; };
@@ -55,20 +62,103 @@
   A1000000000000000000000F /* CursorPreview.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000000B; };
   A10000000000000000000019 /* NativePointerLab.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000018; };
   A1000000000000000000001B /* PiPCursor.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000001A; };
+  A1000000000000000000001E /* ReplayKitProbe.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000001C; };
+  A10000000000000000000024 /* BroadcastSampleHandler.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000021; };
+  A1000000000000000000002D /* iCursor Capture.appex in Embed App Extensions */ = { isa = PBXBuildFile; fileRef = A10000000000000000000023; settings = { ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
   A10000000000000000000010 /* Sources */ = {
    isa = PBXSourcesBuildPhase;
    buildActionMask = 2147483647;
-   files = (A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F, A10000000000000000000019, A1000000000000000000001B,);
+   files = (A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F, A10000000000000000000019, A1000000000000000000001B, A1000000000000000000001E,);
    runOnlyForDeploymentPostprocessing = 0;
   };
   A10000000000000000000011 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A10000000000000000000012 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+
+  A10000000000000000000025 /* iCursor Capture */ = {
+   isa = PBXNativeTarget;
+   buildConfigurationList = A10000000000000000000026;
+   buildPhases = (A10000000000000000000029, A1000000000000000000002A, A1000000000000000000002B,);
+   buildRules = ();
+   dependencies = ();
+   name = "iCursor Capture";
+   productName = "iCursor Capture";
+   productReference = A10000000000000000000023;
+   productType = "com.apple.product-type.app-extension";
+  };
+  A10000000000000000000026 /* Capture Configurations */ = {
+   isa = XCConfigurationList;
+   buildConfigurations = (A10000000000000000000027, A10000000000000000000028,);
+   defaultConfigurationIsVisible = 0;
+   defaultConfigurationName = Release;
+  };
+  A10000000000000000000027 /* Capture Debug */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    APPLICATION_EXTENSION_API_ONLY = YES;
+    GENERATE_INFOPLIST_FILE = NO;
+    INFOPLIST_FILE = ReplayKitBroadcast/Info.plist;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    PRODUCT_BUNDLE_IDENTIFIER = com.icursor.app.broadcast;
+    PRODUCT_NAME = "iCursor Capture";
+    SDKROOT = iphoneos;
+    SKIP_INSTALL = YES;
+    SWIFT_VERSION = 5.0;
+    TARGETED_DEVICE_FAMILY = "1,2";
+   };
+   name = Debug;
+  };
+  A10000000000000000000028 /* Capture Release */ = {
+   isa = XCBuildConfiguration;
+   buildSettings = {
+    APPLICATION_EXTENSION_API_ONLY = YES;
+    GENERATE_INFOPLIST_FILE = NO;
+    INFOPLIST_FILE = ReplayKitBroadcast/Info.plist;
+    IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+    PRODUCT_BUNDLE_IDENTIFIER = com.icursor.app.broadcast;
+    PRODUCT_NAME = "iCursor Capture";
+    SDKROOT = iphoneos;
+    SKIP_INSTALL = YES;
+    SWIFT_VERSION = 5.0;
+    TARGETED_DEVICE_FAMILY = "1,2";
+   };
+   name = Release;
+  };
+  A10000000000000000000029 /* Capture Sources */ = {
+   isa = PBXSourcesBuildPhase;
+   buildActionMask = 2147483647;
+   files = (A10000000000000000000024,);
+   runOnlyForDeploymentPostprocessing = 0;
+  };
+  A1000000000000000000002A /* Capture Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A1000000000000000000002B /* Capture Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A1000000000000000000002C /* Embed App Extensions */ = {
+   isa = PBXCopyFilesBuildPhase;
+   buildActionMask = 2147483647;
+   dstPath = "";
+   dstSubfolderSpec = 13;
+   files = (A1000000000000000000002D,);
+   name = "Embed App Extensions";
+   runOnlyForDeploymentPostprocessing = 0;
+  };
+  A1000000000000000000002E /* PBXTargetDependency */ = {
+   isa = PBXTargetDependency;
+   target = A10000000000000000000025;
+   targetProxy = A1000000000000000000002F;
+  };
+  A1000000000000000000002F /* PBXContainerItemProxy */ = {
+   isa = PBXContainerItemProxy;
+   containerPortal = A10000000000000000000001;
+   proxyType = 1;
+   remoteGlobalIDString = A10000000000000000000025;
+   remoteInfo = "iCursor Capture";
+  };
+
   A10000000000000000000005 /* iCursor */ = {
    isa = PBXNativeTarget;
    buildConfigurationList = A10000000000000000000013;
-   buildPhases = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012,);
+   buildPhases = (A10000000000000000000010, A10000000000000000000011, A10000000000000000000012, A1000000000000000000002C,);
    buildRules = ();
-   dependencies = ();
+   dependencies = (A1000000000000000000002E,);
    name = iCursor;
    productName = iCursor;
    productReference = A10000000000000000000007;
