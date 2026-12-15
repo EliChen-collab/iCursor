@@ -28,7 +28,7 @@ static void ICursorConfigurationChanged(CFNotificationCenterRef center,
     }
 }
 
-% dtor {
+%dtor {
     CFNotificationCenterRemoveObserver(
         CFNotificationCenterGetDarwinNotifyCenter(),
         NULL,
