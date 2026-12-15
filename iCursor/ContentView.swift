@@ -202,7 +202,7 @@ struct ContentView: View {
                 Slider(value: $model.size, in: 16...88, step: 1)
             }
             ColorPicker("Cursor color", selection: $model.color, supportsOpacity: false)
-            Toggle("Drop shadow (preview only)", isOn: $model.shadowEnabled)
+            Toggle("Drop shadow", isOn: $model.shadowEnabled)
         }
         .padding()
         .background(Color(uiColor: .secondarySystemGroupedBackground),
