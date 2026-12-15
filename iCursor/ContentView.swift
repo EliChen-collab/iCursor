@@ -68,7 +68,7 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Move your Bluetooth mouse over the test pad.")
                                 .font(.headline)
-                            Text("The vector pointer below is provided by UIKit and is active only inside this app's test area. PNG/GIF themes remain visual previews.")
+                            Text("The UIKit pointer uses the same vector shape and size as Preview. iPadOS controls its tint; color, shadow, PNG/GIF images and hotspot remain preview-only.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             NativePointerLab(model: model)
                                 .frame(height: 190)
@@ -89,7 +89,7 @@ struct ContentView: View {
             NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.2")
+                        LabeledContent("Version", value: "0.3")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
@@ -99,8 +99,8 @@ struct ContentView: View {
                         LabeledContent("Bluetooth permission", value: "Not requested")
                     }
                     Section("Important limitation") {
-                        Text("iCursor v0.1 is a cursor theme editor and preview app. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The preview in this app does not alter the Bluetooth mouse pointer in other apps.")
-                        Text("System-wide pointer replacement is not included. Native pointer styling is scoped to the Pointer Lab view; imported PNG/GIF assets are previewed in-app.")
+                        Text("iCursor is a cursor theme editor and in-app pointer test. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The preview does not alter the Bluetooth mouse pointer in other apps.")
+                        Text("Native pointer styling is scoped to Pointer Lab. UIKit supports vector pointer shapes, but does not let this app apply arbitrary bitmap/GIF images, custom tint, shadow, or a general image hotspot to the system pointer.")
                     }
                 }
                 .navigationTitle("Settings")
