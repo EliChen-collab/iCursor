@@ -17,7 +17,7 @@ final class ReplayKitProbeModel: ObservableObject {
             let listener = try NWListener(using: .udp, on: NWEndpoint.Port(rawValue: 45991)!)
             listener.newConnectionHandler = { [weak self] connection in
                 connection.start(queue: .main)
-                self?.receive(on: connection)
+                Task { @MainActor in self?.receive(on: connection) }
             }
             listener.stateUpdateHandler = { [weak self] state in
                 Task { @MainActor in
@@ -46,7 +46,7 @@ final class ReplayKitProbeModel: ObservableObject {
             } else if let error {
                 Task { @MainActor in self?.status = "Stream error: \(error.localizedDescription)" }
             }
-            if error == nil { self?.receive(on: connection) }
+            if error == nil { Task { @MainActor in self?.receive(on: connection) } }
         }
     }
 }
