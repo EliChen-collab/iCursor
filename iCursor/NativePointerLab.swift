@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// An in-app pointer test surface. UIKit still owns the real system pointer;
-/// the colored vector layer is a visual companion drawn inside this view.
+/// An in-app pointer test surface. The native iPadOS pointer is hidden only
+/// inside this view so the colored simulation is the single visible cursor.
 struct NativePointerLab: UIViewRepresentable {
     @ObservedObject var model: CursorModel
 
@@ -22,8 +22,6 @@ struct NativePointerLab: UIViewRepresentable {
         view.pointerInteraction = interaction
         view.addInteraction(interaction)
 
-        // On iPadOS, UIHoverGestureRecognizer reports mouse/trackpad movement
-        // while the pointer is over this app-owned view.
         let hover = UIHoverGestureRecognizer(
             target: context.coordinator,
             action: #selector(Coordinator.handleHover(_:))
@@ -37,7 +35,6 @@ struct NativePointerLab: UIViewRepresentable {
     func updateUIView(_ uiView: PointerSurfaceView, context: Context) {
         context.coordinator.model = model
         uiView.updateOverlayAppearance(model: model)
-        // UIKit caches the active pointer style; refresh it when SwiftUI state changes.
         uiView.pointerInteraction?.invalidate()
         uiView.setNeedsLayout()
     }
@@ -51,7 +48,8 @@ struct NativePointerLab: UIViewRepresentable {
         }
 
         @objc func handleHover(_ recognizer: UIHoverGestureRecognizer) {
-            guard let view = recognizer.view as? PointerSurfaceView else { return }
+            guard let view = recognizer.view as? PointerSurfaceView,
+                  !view.isPointerPressed else { return }
             switch recognizer.state {
             case .began, .changed:
                 view.showColoredCursor(
@@ -74,14 +72,9 @@ struct NativePointerLab: UIViewRepresentable {
 
         func pointerInteraction(_ interaction: UIPointerInteraction,
                                 styleFor region: UIPointerRegion) -> UIPointerStyle? {
-            // UIKit accepts vector geometry here, not bitmap, tint, shadow, or hotspot data.
-            let nativeStyle: CursorStyle = model.selectedStyle == .custom
-                ? .macOS : model.selectedStyle
-            let path = CursorGeometry.uiBezierPath(
-                style: nativeStyle,
-                size: CGFloat(model.size)
-            )
-            return UIPointerStyle(shape: UIPointerShape.path(path))
+            // Hide the system-rendered cursor within the test pad. The app's
+            // colored overlay is the only visible pointer in this region.
+            UIPointerStyle.hidden()
         }
     }
 }
@@ -92,24 +85,24 @@ final class PointerSurfaceView: UIView {
     private let coloredCursorLayer = CAShapeLayer()
     private var lastPointerLocation: CGPoint?
     private var overlayVisible = false
+    private(set) var isPointerPressed = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        configureCursorLayer()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configureCursorLayer()
+    }
+
+    private func configureCursorLayer() {
         coloredCursorLayer.fillRule = .nonZero
         coloredCursorLayer.lineJoin = .round
         coloredCursorLayer.lineCap = .round
         coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.opacity = 1
-        coloredCursorLayer.isHidden = true
-        layer.addSublayer(coloredCursorLayer)
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        coloredCursorLayer.fillRule = .nonZero
-        coloredCursorLayer.lineJoin = .round
-        coloredCursorLayer.lineCap = .round
-        coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.isHidden = true
         layer.addSublayer(coloredCursorLayer)
     }
@@ -134,6 +127,59 @@ final class PointerSurfaceView: UIView {
         applyOverlayAppearance(model: model)
     }
 
+    // With UIApplicationSupportsIndirectInputEvents enabled, iPadOS delivers
+    // mouse-button presses as indirect-pointer touches. Freeze the last hover
+    // position from mouse-down until mouse-up.
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
+        guard let pointerTouch = touches.first(where: { $0.type == .indirectPointer }) else {
+            return
+        }
+        isPointerPressed = true
+        if lastPointerLocation == nil {
+            showColoredCursor(at: pointerTouch.location(in: self), model: currentModelFallback)
+        }
+    }
+
+    // The hover recognizer may continue emitting movement while the button is
+    // held; Coordinator ignores those updates while isPointerPressed is true.
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesMoved(touches, with: event)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        finishPointerPress(using: touches)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        finishPointerPress(using: touches)
+    }
+
+    // A lightweight fallback is used only if a press arrives before the first
+    // hover callback. Normal rendering always uses the latest observed model.
+    private var currentModelFallback: CursorModel {
+        CursorModel()
+    }
+
+    private func finishPointerPress(using touches: Set<UITouch>) {
+        guard let pointerTouch = touches.first(where: { $0.type == .indirectPointer }) else {
+            return
+        }
+        isPointerPressed = false
+        let point = pointerTouch.location(in: self)
+        if bounds.contains(point) {
+            lastPointerLocation = point
+            overlayVisible = true
+            // The next hover update will refresh appearance with the live model.
+            coloredCursorLayer.isHidden = false
+            positionCursorLayer(at: point)
+        } else {
+            hideColoredCursor()
+        }
+    }
+
     private func applyOverlayAppearance(model: CursorModel) {
         guard let point = lastPointerLocation else { return }
         let size = max(CGFloat(model.size), 16)
@@ -143,18 +189,25 @@ final class PointerSurfaceView: UIView {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // The pointer tip is positioned at the hardware pointer location.
-        coloredCursorLayer.frame = CGRect(
-            x: point.x - size * (1 / 32),
-            y: point.y - size * (1 / 32),
-            width: size,
-            height: size
-        )
+        positionCursorLayer(at: point, size: size)
         coloredCursorLayer.path = path.cgPath
         let tint = UIColor(model.color)
         coloredCursorLayer.fillColor = tint.withAlphaComponent(0.22).cgColor
         coloredCursorLayer.strokeColor = tint.cgColor
         coloredCursorLayer.isHidden = false
+        CATransaction.commit()
+    }
+
+    private func positionCursorLayer(at point: CGPoint, size: CGFloat? = nil) {
+        let cursorSize = size ?? max(coloredCursorLayer.bounds.width, 16)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        coloredCursorLayer.frame = CGRect(
+            x: point.x - cursorSize * (1 / 32),
+            y: point.y - cursorSize * (1 / 32),
+            width: cursorSize,
+            height: cursorSize
+        )
         CATransaction.commit()
     }
 }
