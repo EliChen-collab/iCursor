@@ -92,16 +92,21 @@ struct ContentView: View {
             .tabItem { Label("Floating PiP", systemImage: "pip") }
 
             NavigationView {
+                ReplayKitProbePanel()
+            }
+            .tabItem { Label("Capture Test", systemImage: "record.circle") }
+
+            NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.7 experimental")
+                        LabeledContent("Version", value: "0.8 ReplayKit experiment")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
                     Section("Permissions") {
-                        LabeledContent("App Groups", value: "Not used")
+                        LabeledContent("App Groups", value: "Not used · loopback transport")
                         LabeledContent("Jailbreak", value: "Not required")
-                        LabeledContent("Bluetooth permission", value: "Not requested")
+                        LabeledContent("Screen broadcast", value: "User-started ReplayKit extension")
                     }
                     Section("Important limitation") {
                         Text("iCursor is a cursor theme editor and in-app pointer test. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The colored simulation only follows the pointer while it is over the Pointer Lab test pad.")
@@ -243,7 +248,7 @@ struct ContentView: View {
                   systemImage: "info.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(.orange)
-            Text("The app uses public UIKit pointer interactions and an experimental AVKit Picture in Picture overlay. It does not request App Groups, private entitlements, or jailbreak access.")
+            Text("The app uses public UIKit pointer interactions, AVKit Picture in Picture, and an optional user-started ReplayKit broadcast diagnostic. It does not request App Groups or jailbreak access.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
