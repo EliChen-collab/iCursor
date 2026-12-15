@@ -25,8 +25,8 @@ BUILD_NUMBER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")
 test "$BUNDLE_ID" = "com.icursor.app"
 test "$EXECUTABLE" = "iCursor"
 test -f "$APP/$EXECUTABLE"
-test "$VERSION" = "0.5"
-test "$BUILD_NUMBER" = "5"
+test "$VERSION" = "0.7"
+test "$BUILD_NUMBER" = "7"
 echo "Validated app bundle: $BUNDLE_ID ($VERSION/$BUILD_NUMBER), executable=$EXECUTABLE"
 rm -rf Build/Payload
 mkdir -p Build/Payload
@@ -37,4 +37,4 @@ cp -R "$APP" Build/Payload/iCursor.app
   /usr/bin/zip -qr iCursor-Sideload-unsigned.ipa Payload
   cp iCursor-Sideload-unsigned.ipa iCursor-TrollStore-unsigned.tipa
 )
-echo "Created iCursor v0.5 unsigned packages in $ROOT/Build"
+echo "Created iCursor v0.7 unsigned packages in $ROOT/Build"
