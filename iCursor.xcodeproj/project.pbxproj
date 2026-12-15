@@ -37,6 +37,7 @@
     A1000000000000000000000A,
     A1000000000000000000000B,
     A10000000000000000000018,
+    A1000000000000000000001A,
    );
    path = iCursor;
    sourceTree = "<group>";
@@ -46,16 +47,18 @@
   A1000000000000000000000A /* CursorModel.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorModel.swift; sourceTree = "<group>"; };
   A1000000000000000000000B /* CursorPreview.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorPreview.swift; sourceTree = "<group>"; };
   A10000000000000000000018 /* NativePointerLab.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePointerLab.swift; sourceTree = "<group>"; };
+  A1000000000000000000001A /* PiPCursor.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiPCursor.swift; sourceTree = "<group>"; };
   A10000000000000000000007 /* iCursor.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iCursor.app; sourceTree = BUILT_PRODUCTS_DIR; };
   A1000000000000000000000C /* App.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000008; };
   A1000000000000000000000D /* ContentView.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000009; };
   A1000000000000000000000E /* CursorModel.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000000A; };
   A1000000000000000000000F /* CursorPreview.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000000B; };
   A10000000000000000000019 /* NativePointerLab.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000018; };
+  A1000000000000000000001B /* PiPCursor.swift in Sources */ = { isa = PBXBuildFile; fileRef = A1000000000000000000001A; };
   A10000000000000000000010 /* Sources */ = {
    isa = PBXSourcesBuildPhase;
    buildActionMask = 2147483647;
-   files = (A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F, A10000000000000000000019,);
+   files = (A1000000000000000000000C, A1000000000000000000000D, A1000000000000000000000E, A1000000000000000000000F, A10000000000000000000019, A1000000000000000000001B,);
    runOnlyForDeploymentPostprocessing = 0;
   };
   A10000000000000000000011 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
