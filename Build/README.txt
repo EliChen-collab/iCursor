@@ -1,0 +1,1 @@
+IPA files are produced by Scripts/build-unsigned-ipa.sh on macOS with Xcode, or by the GitHub Actions workflow after publishing a v* tag. No prebuilt IPA is included because this environment does not contain Xcode/iOS SDK.
