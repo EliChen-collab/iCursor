@@ -33,7 +33,6 @@ struct NativePointerLab: UIViewRepresentable {
 
     func updateUIView(_ uiView: PointerSurfaceView, context: Context) {
         context.coordinator.model = model
-        uiView.model = model
         uiView.updateOverlayAppearance(model: model)
         uiView.pointerInteraction?.invalidate()
         uiView.setNeedsLayout()
