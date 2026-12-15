@@ -28,7 +28,6 @@ struct NativePointerLab: UIViewRepresentable {
         )
         hover.cancelsTouchesInView = false
         view.addGestureRecognizer(hover)
-        context.coordinator.surfaceView = view
         return view
     }
 
@@ -42,15 +41,13 @@ struct NativePointerLab: UIViewRepresentable {
 
     final class Coordinator: NSObject, UIPointerInteractionDelegate {
         var model: CursorModel
-        weak var surfaceView: PointerSurfaceView?
 
         init(model: CursorModel) {
             self.model = model
         }
 
         @objc func handleHover(_ recognizer: UIHoverGestureRecognizer) {
-            guard let view = recognizer.view as? PointerSurfaceView,
-                  !view.isPointerPressed else { return }
+            guard let view = recognizer.view as? PointerSurfaceView else { return }
             switch recognizer.state {
             case .began, .changed:
                 view.showColoredCursor(
@@ -82,12 +79,10 @@ struct NativePointerLab: UIViewRepresentable {
 
 final class PointerSurfaceView: UIView {
     var pointerInteraction: UIPointerInteraction?
-    weak var model: CursorModel?
 
     private let coloredCursorLayer = CAShapeLayer()
     private var lastPointerLocation: CGPoint?
     private var overlayVisible = false
-    private(set) var isPointerPressed = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -127,50 +122,6 @@ final class PointerSurfaceView: UIView {
     func updateOverlayAppearance(model: CursorModel) {
         guard overlayVisible else { return }
         applyOverlayAppearance(model: model)
-    }
-
-    // With UIApplicationSupportsIndirectInputEvents enabled, iPadOS delivers
-    // mouse-button presses as indirect-pointer touches. Freeze the last hover
-    // position from mouse-down until mouse-up.
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesBegan(touches, with: event)
-        guard let pointerTouch = touches.first(where: { $0.type == .indirectPointer }) else {
-            return
-        }
-        isPointerPressed = true
-        if lastPointerLocation == nil, let model {
-            showColoredCursor(at: pointerTouch.location(in: self), model: model)
-        }
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesMoved(touches, with: event)
-        // Intentionally do not move the overlay while the mouse button is held.
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesEnded(touches, with: event)
-        finishPointerPress(using: touches)
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesCancelled(touches, with: event)
-        finishPointerPress(using: touches)
-    }
-
-    private func finishPointerPress(using touches: Set<UITouch>) {
-        guard let pointerTouch = touches.first(where: { $0.type == .indirectPointer }) else {
-            return
-        }
-        isPointerPressed = false
-        let point = pointerTouch.location(in: self)
-        guard bounds.contains(point), let model else {
-            hideColoredCursor()
-            return
-        }
-        // Resume tracking at the release position; subsequent hover callbacks
-        // continue following the mouse normally.
-        showColoredCursor(at: point, model: model)
     }
 
     private func applyOverlayAppearance(model: CursorModel) {
