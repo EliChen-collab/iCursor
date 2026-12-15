@@ -44,7 +44,7 @@ jobs:
         run: |
           RELEASE_TAG="${GITHUB_REF_NAME}"
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.5"; fi
-          NOTES="Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. Pointer Lab hides the system pointer inside its test pad and displays a single colored simulation. The simulated pointer freezes while the mouse button is held and resumes tracking on release."
+          NOTES="Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. Pointer Lab hides the system pointer inside its test pad and displays a single colored simulation. The simulated pointer continues tracking while the mouse button is held and after release."
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
