@@ -95,7 +95,7 @@ final class PointerSurfaceView: UIView {
         coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.opacity = 1
         coloredCursorLayer.shadowColor = UIColor.black.cgColor
-        coloredCursorLayer.shadowOpacity = 0.28
+        coloredCursorLayer.shadowOpacity = 0
         coloredCursorLayer.shadowRadius = 5
         coloredCursorLayer.shadowOffset = CGSize(width: 0, height: 3)
         coloredCursorLayer.isHidden = true
@@ -116,9 +116,8 @@ final class PointerSurfaceView: UIView {
         lastPointerLocation = nil
         clickIsDown = false
         coloredCursorLayer.removeAnimation(forKey: "icursor.click")
-        coloredCursorLayer.removeAnimation(forKey: "icursor.click-shadow")
         coloredCursorLayer.transform = CATransform3DIdentity
-        coloredCursorLayer.shadowOpacity = 0.28
+        coloredCursorLayer.shadowOpacity = 0
         coloredCursorLayer.shadowRadius = 5
         coloredCursorLayer.shadowOffset = CGSize(width: 0, height: 3)
         coloredCursorLayer.isHidden = true
@@ -173,12 +172,6 @@ final class PointerSurfaceView: UIView {
         scale.timingFunction = CAMediaTimingFunction(name: .easeOut)
         coloredCursorLayer.add(scale, forKey: "icursor.click")
 
-        let shadow = CAKeyframeAnimation(keyPath: "shadowOpacity")
-        shadow.values = [0.28, 0.46, 0.28]
-        shadow.keyTimes = [0.0, 0.35, 1.0]
-        shadow.duration = 0.22
-        shadow.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        coloredCursorLayer.add(shadow, forKey: "icursor.click-shadow")
     }
 
     func updateOverlayAppearance(model: CursorModel) {
@@ -204,8 +197,14 @@ final class PointerSurfaceView: UIView {
         coloredCursorLayer.path = path.cgPath
         coloredCursorLayer.shadowPath = path.cgPath
         let tint = UIColor(model.color)
-        coloredCursorLayer.fillColor = tint.withAlphaComponent(0.22).cgColor
+        // Match the solid cursor preview: the lab must not render as outline-only.
+        coloredCursorLayer.fillColor = tint.cgColor
         coloredCursorLayer.strokeColor = tint.cgColor
+        // The shared setting controls both the preview and this live layer.
+        coloredCursorLayer.shadowOpacity = model.shadowEnabled ? 0.28 : 0
+        coloredCursorLayer.shadowRadius = model.shadowEnabled ? 5 : 0
+        coloredCursorLayer.shadowOffset = model.shadowEnabled
+            ? CGSize(width: 0, height: 3) : .zero
         coloredCursorLayer.isHidden = false
         CATransaction.commit()
     }
