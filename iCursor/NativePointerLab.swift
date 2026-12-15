@@ -116,7 +116,11 @@ final class PointerSurfaceView: UIView {
         lastPointerLocation = nil
         clickIsDown = false
         coloredCursorLayer.removeAnimation(forKey: "icursor.click")
+        coloredCursorLayer.removeAnimation(forKey: "icursor.click-shadow")
         coloredCursorLayer.transform = CATransform3DIdentity
+        coloredCursorLayer.shadowOpacity = 0.28
+        coloredCursorLayer.shadowRadius = 5
+        coloredCursorLayer.shadowOffset = CGSize(width: 0, height: 3)
         coloredCursorLayer.isHidden = true
     }
 
@@ -144,25 +148,37 @@ final class PointerSurfaceView: UIView {
         lastPointerLocation = touch.location(in: self)
         overlayVisible = true
         coloredCursorLayer.isHidden = false
-        setClickPressed(pressed)
+        if pressed {
+            // Trigger the complete feedback pulse immediately on mouse-down.
+            // A quick click must not cancel the animation when touchesEnded
+            // arrives in the same run-loop turn.
+            clickIsDown = true
+            triggerClickAnimation()
+        } else {
+            clickIsDown = false
+        }
     }
 
-    private func setClickPressed(_ pressed: Bool) {
-        guard clickIsDown != pressed else { return }
-        clickIsDown = pressed
+    private func triggerClickAnimation() {
+        coloredCursorLayer.removeAnimation(forKey: "icursor.click")
+        coloredCursorLayer.removeAnimation(forKey: "icursor.click-shadow")
 
-        let targetScale: CGFloat = pressed ? 0.82 : 1.0
-        let animation = CABasicAnimation(keyPath: "transform.scale")
-        animation.fromValue = (coloredCursorLayer.presentation()?.value(forKeyPath: "transform.scale") as? CGFloat)
-            ?? (pressed ? 1.0 : 0.82)
-        animation.toValue = targetScale
-        animation.duration = pressed ? 0.09 : 0.18
-        animation.timingFunction = CAMediaTimingFunction(name: pressed ? .easeOut : .easeInEaseOut)
-        coloredCursorLayer.transform = CATransform3DMakeScale(targetScale, targetScale, 1)
-        coloredCursorLayer.add(animation, forKey: "icursor.click")
-        coloredCursorLayer.shadowOpacity = pressed ? 0.42 : 0.28
-        coloredCursorLayer.shadowRadius = pressed ? 7 : 5
-        coloredCursorLayer.shadowOffset = CGSize(width: 0, height: pressed ? 4 : 3)
+        // Keep the model transform at identity so a short click cannot
+        // interrupt the down/up feedback pulse.
+        coloredCursorLayer.transform = CATransform3DIdentity
+        let scale = CAKeyframeAnimation(keyPath: "transform.scale")
+        scale.values = [1.0, 0.82, 1.04, 1.0]
+        scale.keyTimes = [0.0, 0.28, 0.68, 1.0]
+        scale.duration = 0.22
+        scale.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        coloredCursorLayer.add(scale, forKey: "icursor.click")
+
+        let shadow = CAKeyframeAnimation(keyPath: "shadowOpacity")
+        shadow.values = [0.28, 0.46, 0.28]
+        shadow.keyTimes = [0.0, 0.35, 1.0]
+        shadow.duration = 0.22
+        shadow.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        coloredCursorLayer.add(shadow, forKey: "icursor.click-shadow")
     }
 
     func updateOverlayAppearance(model: CursorModel) {
