@@ -2,6 +2,8 @@ name: Build unsigned iCursor packages
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
