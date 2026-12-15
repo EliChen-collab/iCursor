@@ -25,8 +25,8 @@ BUILD_NUMBER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")
 test "$BUNDLE_ID" = "com.icursor.app"
 test "$EXECUTABLE" = "iCursor"
 test -f "$APP/$EXECUTABLE"
-test "$VERSION" = "0.2"
-test "$BUILD_NUMBER" = "2"
+test "$VERSION" = "0.3"
+test "$BUILD_NUMBER" = "3"
 echo "Validated app bundle: $BUNDLE_ID ($VERSION/$BUILD_NUMBER), executable=$EXECUTABLE"
 rm -rf Build/Payload
 mkdir -p Build/Payload
