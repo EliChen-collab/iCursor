@@ -68,11 +68,11 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Move your Bluetooth mouse over the test pad.")
                                 .font(.headline)
-                            Text("The native pointer is hidden inside this test pad, leaving only the colored simulation visible. Hold the mouse button and move: the simulated pointer should stay at the press-down position, then resume tracking when released. This is limited to this app and test pad.")
+                            Text("The native pointer is hidden inside this test pad, leaving only the colored simulation visible. Hold the mouse button and move: the simulated pointer should continue tracking smoothly while pressed and after release. This is limited to this app and test pad.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             NativePointerLab(model: model)
                                 .frame(height: 220)
-                            Label("Single colored pointer · freezes while pressed", systemImage: "cursorarrow.motionlines")
+                            Label("Single colored pointer · tracks while pressed", systemImage: "cursorarrow.motionlines")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .padding()
