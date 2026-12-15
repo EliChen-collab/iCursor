@@ -25,7 +25,7 @@
   };
   A10000000000000000000004 /* Products */ = {
    isa = PBXGroup;
-   children = (A10000000000000000000007,);
+   children = (A10000000000000000000007, A10000000000000000000023,);
    name = Products;
    sourceTree = "<group>";
   };
