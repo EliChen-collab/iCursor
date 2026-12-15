@@ -1,0 +1,62 @@
+name: Build iCursor Tweak
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/system-tweak-foundation
+    paths:
+      - "Tweak/**"
+      - ".github/workflows/build-tweak.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install ldid dpkg
+
+      - name: Install Theos
+        shell: bash
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+
+      - name: Install iOS SDK
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos-sdks"
+          mkdir -p "$HOME/theos/sdks"
+          SDK="$(find "$RUNNER_TEMP/theos-sdks" -maxdepth 1 -type d -name 'iPhoneOS*.sdk' | sort -V | tail -n 1)"
+          if [ -z "$SDK" ]; then
+            echo "No iPhoneOS SDK found in theos/sdks"
+            exit 1
+          fi
+          cp -R "$SDK" "$HOME/theos/sdks/"
+          echo "Using SDK: $(basename "$SDK")"
+
+      - name: Build rootless package
+        working-directory: Tweak
+        run: |
+          make clean || true
+          make package FINALPACKAGE=1
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: iCursorTweak-rootless-deb
+          path: |
+            Tweak/packages/*.deb
+            Tweak/.theos/obj/*.deb
+          if-no-files-found: error
+          retention-days: 14
