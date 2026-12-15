@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'feature/**'
+      - 'experiment/**'
     tags:
       - "v*"
   workflow_dispatch:
@@ -32,7 +33,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: iCursor-v0.6-unsigned-packages
+          name: iCursor-v0.7-experimental-unsigned-packages
           path: |
             Build/iCursor-Sideload-unsigned.ipa
             Build/iCursor-TrollStore-unsigned.tipa
