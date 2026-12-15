@@ -68,11 +68,11 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Move your Bluetooth mouse over the test pad.")
                                 .font(.headline)
-                            Text("A colored vector outline follows the pointer inside this pad. It is an in-app simulation layer; iPadOS still draws the real system pointer above it, so this cannot replace or recolor the pointer in other apps.")
+                            Text("The native pointer is hidden inside this test pad, leaving only the colored simulation visible. Hold the mouse button and move: the simulated pointer should stay at the press-down position, then resume tracking when released. This is limited to this app and test pad.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             NativePointerLab(model: model)
                                 .frame(height: 220)
-                            Label("Live mouse tracking · app-local only", systemImage: "cursorarrow.motionlines")
+                            Label("Single colored pointer · freezes while pressed", systemImage: "cursorarrow.motionlines")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .padding()
@@ -89,7 +89,7 @@ struct ContentView: View {
             NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.4")
+                        LabeledContent("Version", value: "0.5")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
@@ -100,7 +100,7 @@ struct ContentView: View {
                     }
                     Section("Important limitation") {
                         Text("iCursor is a cursor theme editor and in-app pointer test. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The colored simulation only follows the pointer while it is over the Pointer Lab test pad.")
-                        Text("UIKit's native pointer styling is also scoped to Pointer Lab. UIKit supports vector pointer shapes, but does not let this app apply arbitrary bitmap/GIF images, custom tint, shadow, or a general image hotspot to the system pointer.")
+                        Text("UIKit's native pointer styling is also scoped to Pointer Lab. The test pad hides the system-rendered pointer only within its own region and draws a colored in-app simulation instead. This does not change the pointer in other apps.")
                     }
                 }
                 .navigationTitle("Settings")
