@@ -37,12 +37,23 @@ jobs:
             Build/iCursor-TrollStore-unsigned.tipa
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            Build/iCursor-Sideload-unsigned.ipa \
-            Build/iCursor-TrollStore-unsigned.tipa \
-            --title "iCursor ${GITHUB_REF_NAME}" \
-            --notes "Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. This release does not provide system-wide pointer replacement."
+          RELEASE_TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.2"; fi
+          NOTES="Unsigned iCursor packages. Sign the IPA with your own supported signing method. The TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. This release does not provide system-wide pointer replacement."
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" \
+              Build/iCursor-Sideload-unsigned.ipa \
+              Build/iCursor-TrollStore-unsigned.tipa \
+              --clobber
+          else
+            gh release create "${RELEASE_TAG}" \
+              Build/iCursor-Sideload-unsigned.ipa \
+              Build/iCursor-TrollStore-unsigned.tipa \
+              --target "${GITHUB_SHA}" \
+              --title "iCursor ${RELEASE_TAG}" \
+              --notes "${NOTES}"
+          fi
