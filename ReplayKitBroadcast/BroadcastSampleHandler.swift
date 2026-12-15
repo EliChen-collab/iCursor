@@ -48,7 +48,7 @@ final class BroadcastSampleHandler: RPBroadcastSampleHandler {
         let sourceSize = image.extent.size
         guard sourceSize.width > 0, sourceSize.height > 0 else { return }
 
-        let scale = min(320.0 / sourceSize.width, 320.0 / sourceSize.height, 1.0)
+        let scale = min(1.0, min(320.0 / sourceSize.width, 320.0 / sourceSize.height))
         let scaled = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let cgImage = ciContext.createCGImage(scaled, from: scaled.extent),
               let data = UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.35),
