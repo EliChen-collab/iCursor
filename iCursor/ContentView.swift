@@ -40,7 +40,7 @@ struct ContentView: View {
                         if let name = model.importedName {
                             LabeledContent("Selected file", value: name)
                         }
-                        Text("PNG and JPEG are shown as still images. Animated GIFs are decoded and played in the preview. The native UIKit pointer test uses vector paths, not the imported bitmap.")
+                        Text("PNG and JPEG are shown as still images. Animated GIFs are decoded and played in the preview. The colored Pointer Lab simulation uses the selected built-in vector shape.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -68,11 +68,11 @@ struct ContentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Move your Bluetooth mouse over the test pad.")
                                 .font(.headline)
-                            Text("The UIKit pointer uses the same vector shape and size as Preview. iPadOS controls its tint; color, shadow, PNG/GIF images and hotspot remain preview-only.")
+                            Text("A colored vector outline follows the pointer inside this pad. It is an in-app simulation layer; iPadOS still draws the real system pointer above it, so this cannot replace or recolor the pointer in other apps.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             NativePointerLab(model: model)
-                                .frame(height: 190)
-                            Label("UIKit pointer interaction ready", systemImage: "cursorarrow.motionlines")
+                                .frame(height: 220)
+                            Label("Live mouse tracking · app-local only", systemImage: "cursorarrow.motionlines")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .padding()
@@ -89,7 +89,7 @@ struct ContentView: View {
             NavigationView {
                 List {
                     Section("Application") {
-                        LabeledContent("Version", value: "0.3")
+                        LabeledContent("Version", value: "0.4")
                         LabeledContent("Bundle ID", value: "com.icursor.app")
                         LabeledContent("Minimum iOS", value: "16.0")
                     }
@@ -99,8 +99,8 @@ struct ContentView: View {
                         LabeledContent("Bluetooth permission", value: "Not requested")
                     }
                     Section("Important limitation") {
-                        Text("iCursor is a cursor theme editor and in-app pointer test. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The preview does not alter the Bluetooth mouse pointer in other apps.")
-                        Text("Native pointer styling is scoped to Pointer Lab. UIKit supports vector pointer shapes, but does not let this app apply arbitrary bitmap/GIF images, custom tint, shadow, or a general image hotspot to the system pointer.")
+                        Text("iCursor is a cursor theme editor and in-app pointer test. iPadOS does not expose a public API for changing the system-wide pointer from an ordinary third-party app. The colored simulation only follows the pointer while it is over the Pointer Lab test pad.")
+                        Text("UIKit's native pointer styling is also scoped to Pointer Lab. UIKit supports vector pointer shapes, but does not let this app apply arbitrary bitmap/GIF images, custom tint, shadow, or a general image hotspot to the system pointer.")
                     }
                 }
                 .navigationTitle("Settings")
@@ -196,13 +196,13 @@ struct ContentView: View {
 
     private var appearanceSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            sectionHeader("Appearance", detail: "Tune the preview")
+            sectionHeader("Appearance", detail: "Tune the preview and colored Pointer Lab layer")
             VStack(alignment: .leading, spacing: 6) {
                 HStack { Text("Size"); Spacer(); Text("\(Int(model.size)) pt").foregroundStyle(.secondary) }
                 Slider(value: $model.size, in: 16...88, step: 1)
             }
             ColorPicker("Cursor color", selection: $model.color, supportsOpacity: false)
-            Toggle("Drop shadow", isOn: $model.shadowEnabled)
+            Toggle("Drop shadow (preview only)", isOn: $model.shadowEnabled)
         }
         .padding()
         .background(Color(uiColor: .secondarySystemGroupedBackground),
@@ -222,7 +222,7 @@ struct ContentView: View {
                 Slider(value: $model.hotspotY, in: 0...20, step: 1)
                 Text("\(Int(model.hotspotY))").monospacedDigit().foregroundStyle(.secondary)
             }
-            Text("Hotspot values control the image preview alignment only. UIKit's pointer-shape API does not expose a general PNG/GIF hotspot setting.")
+            Text("Hotspot values control the image preview alignment only. The Pointer Lab simulation uses the top-left tip of the selected vector shape.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -234,11 +234,11 @@ struct ContentView: View {
     private var systemStatusSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionHeader("System integration", detail: "Current capability")
-            Label("System-wide pointer replacement is not available in v0.1",
+            Label("System-wide pointer replacement is not available",
                   systemImage: "info.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(.orange)
-            Text("The app uses public UIKit pointer interactions inside its own view only. It does not request App Groups, private entitlements, or jailbreak access.")
+            Text("The app uses public UIKit pointer interactions and an app-local hover-tracking overlay. It does not request App Groups, private entitlements, or jailbreak access.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
