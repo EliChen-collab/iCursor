@@ -76,6 +76,7 @@ final class PointerSurfaceView: UIView {
     private let coloredCursorLayer = CAShapeLayer()
     private var lastPointerLocation: CGPoint?
     private var overlayVisible = false
+    private var clickIsDown = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -93,6 +94,10 @@ final class PointerSurfaceView: UIView {
         coloredCursorLayer.lineCap = .round
         coloredCursorLayer.lineWidth = 2.5
         coloredCursorLayer.opacity = 1
+        coloredCursorLayer.shadowColor = UIColor.black.cgColor
+        coloredCursorLayer.shadowOpacity = 0.28
+        coloredCursorLayer.shadowRadius = 5
+        coloredCursorLayer.shadowOffset = CGSize(width: 0, height: 3)
         coloredCursorLayer.isHidden = true
         layer.addSublayer(coloredCursorLayer)
     }
@@ -109,7 +114,55 @@ final class PointerSurfaceView: UIView {
     func hideColoredCursor() {
         overlayVisible = false
         lastPointerLocation = nil
+        clickIsDown = false
+        coloredCursorLayer.removeAnimation(forKey: "icursor.click")
+        coloredCursorLayer.transform = CATransform3DIdentity
         coloredCursorLayer.isHidden = true
+    }
+
+    // Track indirect-pointer clicks separately from pointer movement so the
+    // cursor keeps following UIPointerInteraction while the button is held.
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
+        handlePointerTouches(touches, pressed: true)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        handlePointerTouches(touches, pressed: false)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        handlePointerTouches(touches, pressed: false)
+    }
+
+    private func handlePointerTouches(_ touches: Set<UITouch>, pressed: Bool) {
+        guard let touch = touches.first(where: { $0.type == .indirectPointer }) else {
+            return
+        }
+        lastPointerLocation = touch.location(in: self)
+        overlayVisible = true
+        coloredCursorLayer.isHidden = false
+        setClickPressed(pressed)
+    }
+
+    private func setClickPressed(_ pressed: Bool) {
+        guard clickIsDown != pressed else { return }
+        clickIsDown = pressed
+
+        let targetScale: CGFloat = pressed ? 0.82 : 1.0
+        let animation = CABasicAnimation(keyPath: "transform.scale")
+        animation.fromValue = (coloredCursorLayer.presentation()?.value(forKeyPath: "transform.scale") as? CGFloat)
+            ?? (pressed ? 1.0 : 0.82)
+        animation.toValue = targetScale
+        animation.duration = pressed ? 0.09 : 0.18
+        animation.timingFunction = CAMediaTimingFunction(name: pressed ? .easeOut : .easeInEaseOut)
+        coloredCursorLayer.transform = CATransform3DMakeScale(targetScale, targetScale, 1)
+        coloredCursorLayer.add(animation, forKey: "icursor.click")
+        coloredCursorLayer.shadowOpacity = pressed ? 0.42 : 0.28
+        coloredCursorLayer.shadowRadius = pressed ? 7 : 5
+        coloredCursorLayer.shadowOffset = CGSize(width: 0, height: pressed ? 4 : 3)
     }
 
     func updateOverlayAppearance(model: CursorModel) {
@@ -133,6 +186,7 @@ final class PointerSurfaceView: UIView {
             height: size
         )
         coloredCursorLayer.path = path.cgPath
+        coloredCursorLayer.shadowPath = path.cgPath
         let tint = UIColor(model.color)
         coloredCursorLayer.fillColor = tint.withAlphaComponent(0.22).cgColor
         coloredCursorLayer.strokeColor = tint.cgColor
