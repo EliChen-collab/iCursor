@@ -37,4 +37,4 @@ cp -R "$APP" Build/Payload/iCursor.app
   /usr/bin/zip -qr iCursor-Sideload-unsigned.ipa Payload
   cp iCursor-Sideload-unsigned.ipa iCursor-TrollStore-unsigned.tipa
 )
-echo "Created unsigned packages in $ROOT/Build"
+echo "Created iCursor v0.5 unsigned packages in $ROOT/Build"
