@@ -61,4 +61,4 @@ Never commit `.p12`, provisioning profiles, Apple account passwords, or certific
 The v0.6 GitHub Release includes the latest `iCursorTweak-LoadControl.zip` build. Each main-branch release workflow run replaces that ZIP asset with the current plugin build.
 
 ## Release workflow repair
-The LoadControl ZIP is now transferred through Git rather than a raw-file HTTP download to prevent binary truncation before release validation.
+The verified ZIP is stored as ordered base64 chunks to avoid truncation by the GitHub file-transfer API. The workflow reassembles and validates the original ZIP before publishing.
