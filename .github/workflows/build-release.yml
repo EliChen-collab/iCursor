@@ -29,6 +29,13 @@ jobs:
           chmod +x Scripts/build-unsigned-ipa.sh
           ./Scripts/build-unsigned-ipa.sh
 
+      - name: Add LoadControl tweak package
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/EliChen-collab/iCursor/raw/refs/heads/build-artifact/loadcontrol-plugin-0.1.0/Tweak/packages/LoadControl/iCursorTweak-LoadControl.zip" \
+            --output Build/iCursorTweak-LoadControl.zip
+          unzip -t Build/iCursorTweak-LoadControl.zip
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -36,6 +43,7 @@ jobs:
           path: |
             Build/iCursor-Sideload-unsigned.ipa
             Build/iCursor-TrollStore-unsigned.tipa
+            Build/iCursorTweak-LoadControl.zip
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
@@ -44,16 +52,18 @@ jobs:
         run: |
           RELEASE_TAG="${GITHUB_REF_NAME}"
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.6"; fi
-          NOTES="iCursor v0.6: solid colored Pointer Lab cursor, configurable drop shadow, and click feedback animation. Unsigned IPA and TIPA packages; sign the IPA with your own supported signing method. TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS."
+          NOTES="iCursor v0.6: solid colored Pointer Lab cursor, configurable drop shadow, and click feedback animation. Includes unsigned IPA/TIPA packages and the separate LoadControl tweak ZIP. Sign the IPA with your own supported signing method. TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. The LoadControl tweak is a separate per-app injection plugin and does not currently implement pointer appearance changes."
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
               Build/iCursor-TrollStore-unsigned.tipa \
+              Build/iCursorTweak-LoadControl.zip \
               --clobber
           else
             gh release create "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
               Build/iCursor-TrollStore-unsigned.tipa \
+              Build/iCursorTweak-LoadControl.zip \
               --target "${GITHUB_SHA}" \
               --title "iCursor ${RELEASE_TAG}" \
               --notes "${NOTES}"
