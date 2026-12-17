@@ -31,9 +31,9 @@ jobs:
 
       - name: Add LoadControl tweak package
         run: |
-          curl --fail --location --retry 3 \
-            "https://github.com/EliChen-collab/iCursor/raw/refs/heads/build-artifact/loadcontrol-plugin-0.1.0/Tweak/packages/LoadControl/iCursorTweak-LoadControl.zip" \
-            --output Build/iCursorTweak-LoadControl.zip
+          git fetch --no-tags --depth=1 origin refs/heads/build-artifact/loadcontrol-plugin-0.1.0
+          git show FETCH_HEAD:Tweak/packages/LoadControl/iCursorTweak-LoadControl.zip > Build/iCursorTweak-LoadControl.zip
+          test -s Build/iCursorTweak-LoadControl.zip
           unzip -t Build/iCursorTweak-LoadControl.zip
 
       - name: Upload build artifacts
