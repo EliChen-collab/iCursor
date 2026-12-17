@@ -62,3 +62,6 @@ The v0.6 GitHub Release includes the latest `iCursorTweak-LoadControl.zip` build
 
 ## Release workflow repair
 The verified ZIP is stored as ordered base64 chunks to avoid truncation by the GitHub file-transfer API. The workflow reassembles and validates the original ZIP before publishing.
+
+
+<!-- LoadControl crash fix rebuild: 2026-12-17 -->
