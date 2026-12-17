@@ -52,7 +52,7 @@ jobs:
         run: |
           RELEASE_TAG="${GITHUB_REF_NAME}"
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then RELEASE_TAG="v0.6"; fi
-          NOTES="iCursor v0.6: solid colored Pointer Lab cursor, configurable drop shadow, and click feedback animation. Includes unsigned IPA/TIPA packages and the separate LoadControl tweak ZIP. Sign the IPA with your own supported signing method. TIPA is a renamed IPA container; TrollStore compatibility depends on the target OS. The LoadControl tweak is a separate per-app injection plugin and does not currently implement pointer appearance changes."
+          NOTES="iCursor v0.6 packages. Includes unsigned IPA/TIPA builds and the updated LoadControl tweak ZIP with an app-scoped floating cursor settings panel (style, size, color, and shadow). Runtime behavior still requires testing on the target iPadOS version."
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
             gh release upload "${RELEASE_TAG}" \
               Build/iCursor-Sideload-unsigned.ipa \
