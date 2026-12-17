@@ -1,0 +1,9 @@
+Package: com.icursor.tweak
+Name: iCursor Tweak
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: System-level pointer customization foundation for iCursor. Injection targets are intentionally restricted during initial development.
+Maintainer: iCursor
+Author: iCursor
+Section: Tweaks
+Depends: firmware (>= 15.0)
