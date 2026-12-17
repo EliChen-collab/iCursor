@@ -50,7 +50,6 @@ Pushing a tag such as `v0.2.0` runs the macOS workflow, builds unsigned IPA/TIPA
 ## No private credentials
 Never commit `.p12`, provisioning profiles, Apple account passwords, or certificate private keys to GitHub.
 
-
 ## v0.2 notes
 - The native pointer test uses UIKit's `UIPointerInteraction` and vector `UIPointerShape.path`.
 - The native test surface is app-scoped. Leaving that view returns control to the system's normal pointer behavior.
@@ -58,6 +57,8 @@ Never commit `.p12`, provisioning profiles, Apple account passwords, or certific
 - Hotspot controls remain editor/preview metadata; UIKit's public pointer-shape API does not turn a PNG/GIF hotspot into a system pointer hotspot.
 - This source update has not been compiled on an Xcode toolchain in this environment. Build and test on a Mac with Xcode before installing.
 
-
 ## LoadControl plugin releases
 The v0.6 GitHub Release includes the latest `iCursorTweak-LoadControl.zip` build. Each main-branch release workflow run replaces that ZIP asset with the current plugin build.
+
+## Release workflow repair
+The LoadControl ZIP is now transferred through Git rather than a raw-file HTTP download to prevent binary truncation before release validation.
